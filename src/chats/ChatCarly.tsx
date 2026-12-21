@@ -1,32 +1,25 @@
 import { useState, useRef, useEffect } from "react";
-import GameHub from "./GameHub.tsx";
-import { respostaModoOffline } from "./respostas";
-import AttachPanel from "./components/AttachPanel";
-import EmojiPanel  from "./components/EmojiPanel";
-import MenuPanel   from "./components/MenuPanel";
-import './WhatsApp.css';
-import { resolveCloudAssetSrc } from './cloudAssets';
+import EmojiPanel  from "../components/EmojiPanel.tsx";
+import MenuPanel   from "../components/MenuPanel.tsx";
+import '../WhatsApp.css';
+import { resolveCloudAssetSrc } from '../cloudAssets.ts';
+import AttachPanelMae from "../AttachPanel/Attachpanelelena.tsx";
+import { respostaMae } from "../respostasBot/respostasElena.ts";
+
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SENHA DA TELA DE BLOQUEIO — 4 dígitos
-// ─────────────────────────────────────────────────────────────────────────────
-const SENHA_BLOQUEIO = "2507";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// ÁUDIOS DO BOT — coloque seus arquivos em /public/audios/
-// Nomeie como: audio_bot_1.ogg, audio_bot_2.ogg ... audio_bot_8.ogg
+// ÁUDIOS DO BOT — coloque seus arquivos em /public/audios/carly/
+// Nomeie como: audio_bot_1.ogg, audio_bot_2.ogg, audio_bot_3.ogg
 // Pode usar .mp3 também — só ajuste a extensão abaixo.
 // ─────────────────────────────────────────────────────────────────────────────
 const AUDIOS_BOT = [
-  "/audios/audio_bot_1.ogg",
-  "/audios/audio_bot_2.ogg",
-  "/audios/audio_bot_3.ogg",
-  "/audios/audio_bot_4.ogg",
-  "/audios/audio_bot_5.ogg",
+  "/audios/carly/audio_bot_1.ogg",
+  "/audios/carly/audio_bot_2.ogg",
+  "/audios/carly/audio_bot_3.ogg",
 ].map(resolveCloudAssetSrc);
 
 // Durações reais de cada áudio do bot (em segundos) — ajuste conforme seus arquivos
-const DURACAO_AUDIOS_BOT = [14, 7, 15, 10, 10];
+const DURACAO_AUDIOS_BOT = [8, 10, 6];
 
 type Message = {
   role: "user" | "bot";
@@ -45,40 +38,18 @@ function getTime() {
 }
 
 const FOTOS = [
-  "/imagens/foto1.jpg",
-  "/imagens/foto2.png",
-  "/imagens/foto3.jpeg",
-  "/imagens/foto4.jpg",
-  "/imagens/foto5.jpg",
-  "/imagens/foto6.jpg",
-  "/imagens/foto7.jpg",
-  "/imagens/foto8.jpg",
-  "/imagens/foto9.jpg",
-  "/imagens/foto10.jpg",
-  "/imagens/foto11.jpg",
-  "/imagens/foto12.jpg",
-  "/imagens/foto13.jpg",
-  "/imagens/foto14.jpg",
-  "/imagens/foto15.jpg",
+    resolveCloudAssetSrc("/imagens/carly5.jfif"),
+    resolveCloudAssetSrc("/imagens/carly4.jfif"),
+  resolveCloudAssetSrc("/imagens/carly.jfif"),
+  resolveCloudAssetSrc("/imagens/carly1.jfif"),
+  resolveCloudAssetSrc("/imagens/carly2.jfif"),
+  resolveCloudAssetSrc("/imagens/carly3.jfif"),
 ].map(resolveCloudAssetSrc);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FOTO DO USUÁRIO — aparece no círculo da bolha de áudio enviada por você
-// Troque pelo caminho da foto da Isabela, ex: "/imagens/isabela.jpg"
 // ─────────────────────────────────────────────────────────────────────────────
 const FOTO_USUARIO = resolveCloudAssetSrc("/imagens/foto_isabela.jpg");
-
-// ─────────────────────────────────────────────────────────────────────────────
-// VÍDEOS DA CHAMADA — coloque em /public/videos/
-// Nomeie como: video_1.mp4, video_2.mp4 ... video_5.mp4
-// ─────────────────────────────────────────────────────────────────────────────
-const VIDEOS_CHAMADA = [
-  "/videos/video_1.mp4",
-  "/videos/video_2.mp4",
-  "/videos/video_3.mp4",
-  "/videos/video_4.mp4",
-  "/videos/video_5.mp4",
-].map(resolveCloudAssetSrc);
 
 type CallState = "idle" | "ringing" | "connected" | "ended";
 const IconSend = () => (
@@ -101,20 +72,15 @@ const IconDone = () => (
     <path d="M17.394 5.035l-.57-.444a.434.434 0 0 0-.609.076l-6.39 8.198-3.065-2.483a.434.434 0 0 0-.609.076l-.445.55a.434.434 0 0 0 .076.609l3.671 2.975a.434.434 0 0 0 .608-.076l.577-.74 6.832-8.772a.434.434 0 0 0-.076-.609zm-4.1 0l-.57-.444a.434.434 0 0 0-.609.076l-6.39 8.198-.974-.79a.434.434 0 0 0-.609.076l-.444.55a.434.434 0 0 0 .076.609l1.58 1.279a.434.434 0 0 0 .609-.076l.576-.74 6.831-8.772a.434.434 0 0 0-.076-.609z" />
   </svg>
 );
-const IconGamepad = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-    <path d="M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z" />
-  </svg>
-);
 const IconCamera = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
     <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" />
     <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
   </svg>
 );
-const IconVideoCall = () => (
+const IconCallAudio = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
-    <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />
+    <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" />
   </svg>
 );
 const IconEndCall = () => (
@@ -125,11 +91,6 @@ const IconEndCall = () => (
 const IconMicOff = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
     <path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z" />
-  </svg>
-);
-const IconFlipCamera = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
-    <path d="M20 5h-3.17L15 3H9L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-5 11.5V14H9v2.5L5.5 13 9 9.5V12h6V9.5l3.5 3.5-3.5 3.5z" />
   </svg>
 );
 const IconEmoji = () => (
@@ -162,223 +123,6 @@ const IconTrash = () => (
     <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
   </svg>
 );
-
-// ─────────────────────────────────────────────────────────────────────────────
-// IconLock / IconBackspace — usados na tela de bloqueio
-// ─────────────────────────────────────────────────────────────────────────────
-const IconBackspace = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
-    <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-4.59 12.59L16 17l-3-3-3 3-1.41-1.41L11.59 12 8.59 9.41 10 8l3 3 3-3 1.41 1.41L14.41 12l3 3z" />
-  </svg>
-);
-
-// ─────────────────────────────────────────────────────────────────────────────
-// LockScreen — tela de bloqueio com 4 dígitos, estilo WhatsApp
-// ─────────────────────────────────────────────────────────────────────────────
-function LockScreen({ onUnlock }: { onUnlock: () => void }) {
-  const [pin, setPin] = useState("");
-  const [error, setError] = useState(false);
-
-  function handleDigit(d: string) {
-    if (pin.length >= 4) return;
-    const novoPin = pin + d;
-    setPin(novoPin);
-
-    if (novoPin.length === 4) {
-      setTimeout(() => {
-        if (novoPin === SENHA_BLOQUEIO) {
-          onUnlock();
-        } else {
-          setError(true);
-          setTimeout(() => {
-            setError(false);
-            setPin("");
-          }, 450);
-        }
-      }, 150);
-    }
-  }
-
-  function handleBackspace() {
-    setPin((p) => p.slice(0, -1));
-  }
-
-  const teclas = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"];
-
-  return (
-  <div className="wa-lock-screen">
-    <div 
-  className="wa-lock-icon"
-  style={{
-    width: "80px",
-    height: "80px",
-    borderRadius: "50%",
-    overflow: "hidden",
-    margin: "0 auto 16px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative"
-  }}
->
-  <img 
-    src={resolveCloudAssetSrc("/imagens/foto11.jpg")}
-    alt="Foto de perfil"
-    style={{
-      width: "100%",
-      height: "100%",
-      objectFit: "cover",
-      position: "static",
-      borderRadius: "50%"
-    }}
-  />
-</div>
-    <div className="wa-lock-title">Onde tudo começou</div>
-    <div className={`wa-lock-subtitle ${error ? "error" : ""}`}>
-      {error ? "Senha incorreta" : "Digite a senha"}
-    </div>
-
-      <div className={`wa-lock-dots ${error ? "shake" : ""}`}>
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className={`wa-lock-dot ${i < pin.length ? "filled" : ""} ${error ? "error" : ""}`}
-          />
-        ))}
-      </div>
-
-      <div className="wa-lock-keypad">
-        {teclas.map((k, i) => {
-          if (k === "") return <div key={i} className="wa-lock-key empty" />;
-          if (k === "back") {
-            return (
-              <button
-                key={i}
-                className="wa-lock-key action"
-                onClick={handleBackspace}
-                title="Apagar"
-              >
-                <IconBackspace />
-              </button>
-            );
-          }
-          return (
-            <button key={i} className="wa-lock-key" onClick={() => handleDigit(k)}>
-              {k}
-            </button>
-          );
-        })}
-      </div>
-
-      <style>{`
-        .wa-lock-screen {
-          position: fixed;
-          inset: 0;
-          z-index: 9999;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          background: linear-gradient(180deg, #0b141a 0%, #111b21 100%);
-          color: #e9edef;
-          padding: 24px;
-          user-select: none;
-        }
-        .wa-lock-icon {
-          width: 64px;
-          height: 64px;
-          border-radius: 50%;
-          background: #202c33;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #00a884;
-          margin-bottom: 18px;
-        }
-        .wa-lock-title {
-          font-size: 18px;
-          font-weight: 600;
-          margin-bottom: 6px;
-        }
-        .wa-lock-subtitle {
-          font-size: 13px;
-          color: #8696a0;
-          margin-bottom: 24px;
-          transition: color .15s ease;
-        }
-        .wa-lock-subtitle.error {
-          color: #f15c6d;
-        }
-        .wa-lock-dots {
-          display: flex;
-          gap: 18px;
-          margin-bottom: 40px;
-        }
-        .wa-lock-dot {
-          width: 14px;
-          height: 14px;
-          border-radius: 50%;
-          border: 1.5px solid #8696a0;
-          background: transparent;
-          transition: background .15s ease, border-color .15s ease;
-        }
-        .wa-lock-dot.filled {
-          background: #00a884;
-          border-color: #00a884;
-        }
-        .wa-lock-dot.error {
-          background: #f15c6d;
-          border-color: #f15c6d;
-        }
-        .wa-lock-dots.shake {
-          animation: wa-lock-shake 0.4s ease;
-        }
-        @keyframes wa-lock-shake {
-          0%, 100% { transform: translateX(0); }
-          20% { transform: translateX(-8px); }
-          40% { transform: translateX(8px); }
-          60% { transform: translateX(-6px); }
-          80% { transform: translateX(6px); }
-        }
-        .wa-lock-keypad {
-          display: grid;
-          grid-template-columns: repeat(3, 68px);
-          gap: 18px;
-          justify-content: center;
-        }
-        .wa-lock-key {
-          width: 68px;
-          height: 68px;
-          border-radius: 50%;
-          border: none;
-          background: #202c33;
-          color: #e9edef;
-          font-size: 24px;
-          font-weight: 500;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: background .1s ease;
-        }
-        .wa-lock-key:active {
-          background: #2a3942;
-        }
-        .wa-lock-key.empty {
-          background: transparent;
-          cursor: default;
-        }
-        .wa-lock-key.action {
-          background: transparent;
-          color: #8696a0;
-        }
-        .wa-lock-key.action:active {
-          background: #202c33;
-        }
-      `}</style>
-    </div>
-  );
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AudioBubble — bolha de áudio com player real (quando há audioSrc)
@@ -480,11 +224,11 @@ function AudioBubble({
   const elapsed = progress * realDuration;
   const displayed = playing || progress > 0 ? elapsed : realDuration;
 
-  // Avatar: foto do Thiago para o bot, círculo verde escuro vazio para o usuário
+  // Avatar: foto do contato para o bot, foto do usuário para o usuário
   const Avatar = () =>
     role === "bot" ? (
       <div className="wa-audio-avatar bot-avatar">
-        <img src={FOTOS[0]} alt="Thiago" />
+        <img src={FOTOS[0]} alt="Carly" />
       </div>
     ) : (
       <div className="wa-audio-avatar user-avatar">
@@ -529,22 +273,24 @@ function AudioBubble({
 // ─────────────────────────────────────────────────────────────────────────────
 // App principal
 // ─────────────────────────────────────────────────────────────────────────────
-export default function App() {
-  const [unlocked, setUnlocked] = useState(false);
-
+export default function ChatCarly({
+  onBack,
+  onUltimaMensagem,
+}: {
+  onBack: () => void;
+  onUltimaMensagem?: (texto: string) => void;
+}) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "bot",
-      text: "Oi! Sou o Thiago 2.0, um clone digital, como posso ajudar?",
+      text: "Oi, quer participar o Icarly hoje?",
       time: getTime(),
     },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
-  const [showGames, setShowGames] = useState(false);
   const [fotoAberta, setFotoAberta] = useState<string | null>(null);
-  const [modoOffline, setModoOffline] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
 
   // ── Painéis flutuantes ──
@@ -552,11 +298,9 @@ export default function App() {
   const [showAttachPanel, setShowAttachPanel] = useState(false);
   const [showMenuPanel, setShowMenuPanel]     = useState(false);
 
-  // ── Estados da chamada de vídeo ──
+  // ── Estados da chamada de voz ──
   const [callState, setCallState] = useState<CallState>("idle");
   const [callSeconds, setCallSeconds] = useState(0);
-  const [callVideo, setCallVideo] = useState<string>("");
-  const [callVideoIndex, setCallVideoIndex] = useState(-1);
   const callTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const callRingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ringAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -568,9 +312,9 @@ export default function App() {
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const waveAnimRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingStartRef = useRef<number>(0);
+  const audioBotIndexRef = useRef(0);
 
   const micBtnRef = useRef<HTMLButtonElement>(null);
-  const audioBotIndexRef = useRef(0);
 
   // Registra o touchstart com passive:false para poder usar preventDefault
   useEffect(() => {
@@ -592,9 +336,6 @@ export default function App() {
   }, [messages, loading]);
 
   function iniciarChamada() {
-    const nextIndex = (callVideoIndex + 1) % VIDEOS_CHAMADA.length;
-    setCallVideoIndex(nextIndex);
-    setCallVideo(VIDEOS_CHAMADA[nextIndex]);
     setCallState("ringing");
     setCallSeconds(0);
 
@@ -636,7 +377,6 @@ export default function App() {
     setTimeout(() => {
       setCallState("idle");
       setCallSeconds(0);
-      setCallVideo("");
     }, 1500);
   }
 
@@ -680,7 +420,7 @@ export default function App() {
     };
     setMessages((prev) => [...prev, audioMsg]);
 
-    // Bot responde com um áudio real em sequência, repetindo 1→5→1
+    // Bot responde com um áudio real em sequência, repetindo 1→3→1
     setLoading(true);
     setTimeout(() => {
       const idx = audioBotIndexRef.current;
@@ -695,6 +435,7 @@ export default function App() {
       setMessages((prev) => [...prev, botMsg]);
       setLoading(false);
       audioBotIndexRef.current = (audioBotIndexRef.current + 1) % AUDIOS_BOT.length;
+      onUltimaMensagem?.("🎤 Mensagem de voz");
     }, 800 + Math.random() * 600);
   }
 
@@ -712,6 +453,10 @@ export default function App() {
     return `${m}:${sec.toString().padStart(2, "0")}`;
   }
 
+  // Troque BACKEND_URL quando tiver a IA desse chat pronta (ex: "https://sua-ia.onrender.com/chat").
+  // Enquanto estiver vazio, as respostas vêm sempre do banco local (respostasMae.ts).
+  const BACKEND_URL = "";
+
   async function sendMessage(text: string) {
     if (!text.trim() || loading) return;
     const userMsg: Message = { role: "user", text, time: getTime() };
@@ -719,38 +464,35 @@ export default function App() {
     setInput("");
     setLoading(true);
 
-    // Filtra áudios do histórico — a IA não vê
-    const historyToSend = messages
-      .filter((m) => !m.isAudio)
-      .map((msg) => ({
-        role: msg.role === "bot" ? "model" : "user",
-        text: msg.text,
-      }));
-
-    try {
-      const res = await fetch("https://thiago-ia-backend.onrender.com/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history: historyToSend }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erro");
-      setModoOffline(false);
-      setMessages((prev) => [...prev, { role: "bot", text: data.response, time: getTime() }]);
-    } catch {
-      setModoOffline(true);
-      const resposta = respostaModoOffline(text);
-      setMessages((prev) => [...prev, { role: "bot", text: resposta, time: getTime() }]);
+    if (BACKEND_URL) {
+      try {
+        const historyToSend = messages.map((msg) => ({
+          role: msg.role === "bot" ? "model" : "user",
+          text: msg.text,
+        }));
+        const res = await fetch(BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, history: historyToSend }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Erro");
+        setMessages((prev) => [...prev, { role: "bot", text: data.response, time: getTime() }]);
+        setLoading(false);
+        return;
+      } catch {
+        // sem resposta do backend ainda — cai pra resposta local abaixo
+      }
     }
-    setLoading(false);
+
+    setTimeout(() => {
+      const resposta = respostaMae(text);
+      setMessages((prev) => [...prev, { role: "bot", text: resposta, time: getTime() }]);
+      setLoading(false);
+      onUltimaMensagem?.(resposta);
+    }, 600 + Math.random() * 700);
   }
 
-  // ── Tela de bloqueio: exibida antes de tudo ──
-  if (!unlocked) {
-    return <LockScreen onUnlock={() => setUnlocked(true)} />;
-  }
-
-  if (showGames) return <GameHub onBack={() => setShowGames(false)} />;
 
   return (
     <>
@@ -759,28 +501,22 @@ export default function App() {
 
         {/* ── HEADER ── */}
         <header className="wa-header">
+          <button className="wa-icon-btn" title="Voltar" onClick={onBack}><IconBack /></button>
           <div className="wa-header-left" onClick={() => setShowProfile(true)}>
             <div className="wa-avatar"><img src={FOTOS[0]} alt="Thiago" /></div>
             <div className="wa-header-info">
-              <span className="wa-header-name">Thiago 2.0</span>
+              <span className="wa-header-name">Carly</span>
               <span className={`wa-header-status ${loading ? "typing" : ""}`}>
-                {loading ? "digitando..." : <><span className="wa-status-dot" />{modoOffline ? "preguiça agora" : "online agora"}</>}
+                {loading ? "digitando..." : <><span className="wa-status-dot" />online agora</>}
               </span>
             </div>
           </div>
           <div className="wa-header-actions">
-            <button className="wa-icon-btn" title="Chamada de vídeo" onClick={() => iniciarChamada()}><IconVideoCall /></button>
-            <button className="wa-icon-btn" title="Jogos" onClick={() => setShowGames(true)}><IconGamepad /></button>
+            <button className="wa-icon-btn" title="Chamada de voz" onClick={() => iniciarChamada()}><IconCallAudio /></button>
             <button className="wa-icon-btn" title="Menu" onClick={() => { setShowMenuPanel(p => !p); setShowEmojiPanel(false); setShowAttachPanel(false); }}><IconMore /></button>
           </div>
         </header>
 
-        {modoOffline && (
-          <div className="wa-banner">
-            <span className="wa-banner-dot" />
-            Internet Lenta
-          </div>
-        )}
 
         {/* ── CHAT ── */}
         <main className="wa-chat">
@@ -889,7 +625,6 @@ export default function App() {
             <div className="wa-profile-header">
               <button className="wa-icon-btn" onClick={() => setShowProfile(false)}><IconBack /></button>
               <span className="wa-profile-title">Informações do contato</span>
-              <button className="wa-icon-btn" title="Jogos" onClick={() => { setShowProfile(false); setShowGames(true); }}><IconGamepad /></button>
             </div>
             <div className="wa-profile-body">
               <div className="wa-profile-cover">
@@ -897,21 +632,15 @@ export default function App() {
                   <img src={FOTOS[0]} alt="Thiago avatar" />
                   <div className="wa-profile-avatar-overlay"><IconCamera /></div>
                 </div>
-                <div className="wa-profile-name">Thiago 2.0</div>
-                <div className="wa-profile-sub">Clone Digital</div>
+                <div className="wa-profile-name">Carly</div>
+                <div className="wa-profile-sub">Gravando</div>
               </div>
               <div className="wa-profile-section">
                 <div className="wa-profile-section-label">Sobre</div>
-                <div className="wa-profile-section-value">Dev por profissão, Hamburguer por paixão, da Isabela por escolha</div>
+                <div className="wa-profile-section-value">Dança Malukaaaaa</div>
                 <div className="wa-profile-section-hint">Descrição</div>
               </div>
-              <div className="wa-profile-section">
-                <div className="wa-profile-section-label">Jogos</div>
-                <div className="wa-profile-action" onClick={() => { setShowProfile(false); setShowGames(true); }}>
-                  <div className="wa-profile-action-icon"><IconGamepad /></div>
-                  <span className="wa-profile-action-text">Jogar com o Thiago 2.0</span>
-                </div>
-              </div>
+              
               <div className="wa-profile-section" style={{ paddingBottom: 10 }}>
                 <div className="wa-profile-section-label">Mídia, links e docs</div>
               </div>
@@ -959,7 +688,7 @@ export default function App() {
 
           {/* ── PAINEL DE ANEXO ── */}
           {showAttachPanel && (
-            <AttachPanel onClose={() => setShowAttachPanel(false)} />
+            <AttachPanelMae onClose={() => setShowAttachPanel(false)} />
           )}
 
           {/* ── MENU ⋮ ── */}
@@ -967,27 +696,9 @@ export default function App() {
             <MenuPanel onClose={() => setShowMenuPanel(false)} />
           )}
 
-        {/* ── CHAMADA DE VÍDEO ── */}
+        {/* ── CHAMADA DE VOZ ── */}
         {callState !== "idle" && (
           <div className={`wa-call-overlay ${callState}`}>
-
-            {/* Vídeo de fundo (só quando conectado) */}
-            {callState === "connected" && callVideo && (
-              <>
-                <video
-                  className="wa-call-video"
-                  src={callVideo}
-                  autoPlay
-                  playsInline
-                  onEnded={encerrarChamada}
-                />
-                <div className="wa-call-video-gradient" />
-                {/* Mini preview "câmera do usuário" — canto superior direito */}
-                <div className="wa-call-self-preview">
-                  <img src={FOTO_USUARIO} alt="Você" />
-                </div>
-              </>
-            )}
 
             {/* Ondas de pulso ao redor do avatar (só durante ring) */}
             {callState === "ringing" && (
@@ -1000,15 +711,13 @@ export default function App() {
 
             {/* Conteúdo central */}
             <div className="wa-call-content">
-              {(callState === "ringing" || callState === "ended") && (
-                <div className="wa-call-avatar">
-                  <img src={FOTOS[0]} alt="Thiago" />
-                </div>
-              )}
-              <div className="wa-call-name">Thiago 2.0</div>
+              <div className="wa-call-avatar">
+                <img src={FOTOS[0]} alt="Mae ❤️" />
+              </div>
+              <div className="wa-call-name">Carly ❤️</div>
               <div className="wa-call-status">
                 {callState === "ringing" && (
-                  <>Chamada de vídeo<span className="wa-call-dots" /></>
+                  <>Chamada de voz<span className="wa-call-dots" /></>
                 )}
                 {callState === "connected" && formatCallTimer(callSeconds)}
                 {callState === "ended" && "Chamada encerrada"}
@@ -1032,12 +741,6 @@ export default function App() {
                     {callState === "ringing" ? "Cancelar" : "Encerrar"}
                   </span>
                 </div>
-                {callState === "connected" && (
-                  <div className="wa-call-btn-wrap">
-                    <button className="wa-call-btn flip"><IconFlipCamera /></button>
-                    <span className="wa-call-btn-label">Virar</span>
-                  </div>
-                )}
               </div>
             )}
           </div>

@@ -1,23 +1,69 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-import { MediaSession } from "@capgo/capacitor-media-session";
-
 export interface Track {
-  id: number; title: string; artist: string; album: string;
-  duration: string; durationSec: number; src: string; cover: string;
+  id: number;
+  title: string;
+  artist: string;
+  album: string;
+  duration: string;
+  durationSec: number;
+  src: string;
+  cover: string;
 }
 
 const CLOUD_AUDIO_BASE = "https://pub-16acc94c13574b2e8e6d661ccb3ff53e.r2.dev";
 
-function resolveAudioSrc(src: string) {
+export function resolveAudioSrc(src: string) {
   return src.startsWith("/musicas/") ? `${CLOUD_AUDIO_BASE}${src}` : src;
 }
 
-function resolveCoverSrc(src: string) {
+export function resolveCoverSrc(src: string) {
   return src.startsWith("/capas/") ? `${CLOUD_AUDIO_BASE}${src}` : src;
 }
 
-const TRACKS: Track[] = [
-  { id:   1, title: "Rock That Body",                              artist: "Black Eyed Peas",                           album: "The E.N.D.",                            duration: "4:32", durationSec: 272, src: "https://pub-16acc94c13574b2e8e6d661ccb3ff53e.r2.dev/rock_that_body.mp3",                              cover: resolveCoverSrc("/capas/black_eyed_peas.jpg") },
+export const ARTIST_COLORS: Record<string, string> = {
+  "Bruno Mars":          "#1db954",
+  "Sabrina Carpenter":   "#e8a0c0",
+  "Britney Spears":      "#c0392b",
+  "Maroon 5":            "#e74c3c",
+  "The Weeknd":          "#8e44ad",
+  "Ariana Grande":       "#d35400",
+  "Taylor Swift":        "#27ae60",
+  "Luan Santana":        "#2980b9",
+  "Marília Mendonça":    "#a855f7",
+  "Turma do Pagode":     "#16a085",
+  "Henrique & Juliano":  "#e67e22",
+  "Jorge & Mateus":      "#2ecc71",
+  "Ferrugem":            "#f59e0b",
+  "Zé Neto & Cristiano": "#ef4444",
+  "Black Eyed Peas":     "#64748b",
+  "Lady Gaga":           "#9b59b6",
+  "Jason Derulo":        "#1abc9c",
+  "Rihanna":             "#e74c3c",
+  "Dua Lipa":            "#8b5cf6",
+  "Justin Bieber":       "#f39c12",
+  "Ed Sheeran":          "#e67e22",
+  "Camila Cabello":      "#e91e63",
+  "Avicii":              "#f1c40f",
+  "Shawn Mendes":        "#06b6d4",
+  "Coldplay":            "#3b82f6",
+  "Imagine Dragons":     "#dc2626",
+  "Harry Styles":        "#f472b6",
+};
+
+export function trackColor(t: Track) {
+  for (const [key, color] of Object.entries(ARTIST_COLORS)) {
+    if (t.artist.includes(key)) return color;
+  }
+  return "#1db954";
+}
+
+export function fmtSec(s: number) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, "0")}`;
+}
+
+export const TRACKS: Track[] = [
+    { id:   1, title: "Rock That Body",                              artist: "Black Eyed Peas",                           album: "The E.N.D.",                            duration: "4:32", durationSec: 272, src: "https://pub-16acc94c13574b2e8e6d661ccb3ff53e.r2.dev/rock_that_body.mp3",                              cover: resolveCoverSrc("/capas/black_eyed_peas.jpg") },
   { id:   2, title: "Roxanne",                                     artist: "Arizona Zervas",                            album: "Singles",                               duration: "2:50", durationSec: 170, src: "https://pub-16acc94c13574b2e8e6d661ccb3ff53e.r2.dev/roxanne.mp3",                                     cover: resolveCoverSrc("/capas/arizona_zervas.jpg") },
   { id:   3, title: "Suddenly I See",                              artist: "KT Tunstall",                               album: "Eye to the Telescope",                  duration: "3:19", durationSec: 199, src: "https://pub-16acc94c13574b2e8e6d661ccb3ff53e.r2.dev/suddenly_i_see.mp3",                              cover: resolveCoverSrc("/capas/kt_tunstall.jpg") },
   { id:   4, title: "Suddenly I See (Radio Version)",              artist: "KT Tunstall",                               album: "Eye to the Telescope",                  duration: "3:14", durationSec: 194, src: "https://pub-16acc94c13574b2e8e6d661ccb3ff53e.r2.dev/suddenly_i_see_radio.mp3",                        cover: resolveCoverSrc("/capas/kt_tunstall.jpg") },
@@ -361,55 +407,9 @@ const TRACKS: Track[] = [
   { id: 342, title: "Locked out of Heaven",                        artist: "Bruno Mars",                                album: "Unorthodox Jukebox",                    duration: "3:53", durationSec: 233, src: "https://pub-16acc94c13574b2e8e6d661ccb3ff53e.r2.dev/locked_out_of_heaven.mp3",                        cover: resolveCoverSrc("/capas/unorthodox_jukebox.jpg") },
 ];
 
-const ARTIST_COLORS: Record<string, string> = {
-  "Bruno Mars":          "#1db954",
-  "Sabrina Carpenter":   "#e8a0c0",
-  "Britney Spears":      "#c0392b",
-  "Maroon 5":            "#e74c3c",
-  "The Weeknd":          "#8e44ad",
-  "Ariana Grande":       "#d35400",
-  "Taylor Swift":        "#27ae60",
-  "Luan Santana":        "#2980b9",
-  "Marília Mendonça":    "#a855f7",
-  "Turma do Pagode":     "#16a085",
-  "Henrique & Juliano":  "#e67e22",
-  "Jorge & Mateus":      "#2ecc71",
-  "Ferrugem":            "#f59e0b",
-  "Zé Neto & Cristiano": "#ef4444",
-  "Black Eyed Peas":     "#64748b",
-  "Lady Gaga":           "#9b59b6",
-  "Jason Derulo":        "#1abc9c",
-  "Rihanna":             "#e74c3c",
-  "Dua Lipa":            "#8b5cf6",
-  "Justin Bieber":       "#f39c12",
-  "Ed Sheeran":          "#e67e22",
-  "Camila Cabello":      "#e91e63",
-  "Avicii":              "#f1c40f",
-  "Shawn Mendes":        "#06b6d4",
-  "Coldplay":            "#3b82f6",
-  "Imagine Dragons":     "#dc2626",
-  "Harry Styles":        "#f472b6",
-};
-
-function trackColor(t: Track) {
-  for (const [key, color] of Object.entries(ARTIST_COLORS)) {
-    if (t.artist.includes(key)) return color;
-  }
-  return "#1db954";
-}
-
-function fmtSec(s: number) {
-  const m = Math.floor(s / 60);
-  const sec = Math.floor(s % 60);
-  return `${m}:${sec.toString().padStart(2, "0")}`;
-}
-
-// ── Build artist list from actual TRACKS data ─────────────────────────────
-function buildArtistList() {
+export const ARTIST_LIST = (() => {
   const map = new Map<string, number>();
   TRACKS.forEach(t => {
-    // Use the full artist string as key so "Bruno Mars" matches "Bruno Mars, Anderson .Paak..."
-    // But also extract primary artist for grouping
     const primary = t.artist.split(",")[0].trim();
     map.set(primary, (map.get(primary) ?? 0) + 1);
   });
@@ -425,499 +425,4 @@ function buildArtistList() {
       })(),
     }))
     .sort((a, b) => b.count - a.count);
-}
-
-const ARTIST_LIST = buildArtistList();
-
-// ─── SVG icons ───────────────────────────────────────────────────────────────
-const IcoPlay  = () => <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M8 5v14l11-7z"/></svg>;
-const IcoPause = () => <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>;
-const IcoPrev  = () => <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>;
-const IcoNext  = () => <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 18l8.5-6L6 6v12zm2-8.14L11.03 12 8 14.14V9.86zM16 6h2v12h-2z"/></svg>;
-const IcoShuffle = () => <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>;
-const IcoRepeat  = () => <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>;
-const IcoVol     = () => <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>;
-const IcoClose   = () => <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>;
-const IcoMenu    = () => <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>;
-const IcoMusic   = () => <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>;
-const IcoSearch  = () => <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>;
-
-// ─── component ───────────────────────────────────────────────────────────────
-type Props = { onClose?: () => void };
-
-export default function SpotifyPlayer({ onClose }: Props) {
-  const [currentId, setCurrentId]     = useState<number | null>(null);
-  const [playing, setPlaying]         = useState(false);
-  const [progress, setProgress]       = useState(0);
-  const [volume, setVolume]           = useState(0.8);
-  const [shuffle, setShuffle]         = useState(false);
-  const [repeat, setRepeat]           = useState(false);
-  const [search, setSearch]           = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [artistFilter, setArtistFilter] = useState<string | null>(null);
-  const [artistSearch, setArtistSearch] = useState("");
-  const [playedIds, setPlayedIds]     = useState<Set<number>>(new Set());
-
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const currentTrack = TRACKS.find(t => t.id === currentId) ?? null;
-  const accentColor  = currentTrack ? trackColor(currentTrack) : "#8b5cf6";
-
-  // ── filtering ─────────────────────────────────────────────────────────────
-  // artistFilter matches against FULL artist string (covers features)
-  const filtered = TRACKS.filter(t => {
-    const q = search.toLowerCase();
-    const matchSearch = !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.album.toLowerCase().includes(q);
-    const matchArtist = !artistFilter || t.artist.toLowerCase().includes(artistFilter.toLowerCase());
-    return matchSearch && matchArtist;
-  });
-
-  const filteredArtists = ARTIST_LIST.filter(a =>
-    !artistSearch || a.name.toLowerCase().includes(artistSearch.toLowerCase())
-  );
-
-  // ── audio ─────────────────────────────────────────────────────────────────
-  // ÚNICO responsável por trocar a src e (re)carregar o áudio.
-  // Antes havia um segundo caminho (playAudio) que também setava a src e
-  // chamava .play() imediatamente; quando esse efeito rodava em seguida ele
-  // disparava audio.load() de novo, cancelando o carregamento em andamento
-  // e fazendo a música parecer travar por vários segundos. Agora só existe
-  // este lugar.
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !currentTrack) return;
-    const resolvedSrc = resolveAudioSrc(currentTrack.src);
-    if (audio.src !== resolvedSrc) {
-      audio.src = resolvedSrc;
-      audio.load();
-    }
-    setProgress(0);
-  }, [currentId]); // eslint-disable-line
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playing) {
-      audio.play().catch(() => {});
-    } else {
-      audio.pause();
-    }
-  }, [playing, currentId]);
-
-  useEffect(() => { if (audioRef.current) audioRef.current.volume = volume; }, [volume]);
-
-  const onTimeUpdate = () => {
-    const a = audioRef.current;
-    if (!a || !a.duration) return;
-    setProgress(a.currentTime / a.duration);
-  };
-
-  const playNext = useCallback(() => {
-    if (!filtered.length) return;
-    if (repeat && currentId !== null) {
-      const a = audioRef.current;
-      if (a) { a.currentTime = 0; a.play().catch(() => {}); }
-      return;
-    }
-    if (shuffle) {
-      const pool = filtered.map(t => t.id);
-      const remaining = pool.filter(id => id !== currentId && !playedIds.has(id));
-      const candidates = remaining.length ? remaining : pool.filter(id => id !== currentId);
-      if (!candidates.length) return;
-      const nextId = candidates[Math.floor(Math.random() * candidates.length)];
-      setPlayedIds(prev => new Set([...prev, nextId]));
-      setCurrentId(nextId);
-    } else {
-      const idx = filtered.findIndex(t => t.id === currentId);
-      const next = filtered[(idx + 1) % filtered.length];
-      setCurrentId(next.id);
-    }
-    setPlaying(true);
-  }, [currentId, shuffle, repeat, playedIds, filtered]);
-
-  const playPrev = () => {
-    const idx = filtered.findIndex(t => t.id === currentId);
-    if (idx <= 0) return;
-    setCurrentId(filtered[idx - 1].id);
-    setPlaying(true);
-  };
-
-  // metadata + handlers, roda quando troca de faixa
-useEffect(() => {
-  if (!currentTrack) return;
-  MediaSession.setMetadata({
-    title: currentTrack.title,
-    artist: currentTrack.artist,
-    album: currentTrack.album,
-    artwork: [{ src: resolveCoverSrc(currentTrack.cover), sizes: '512x512', type: 'image/jpeg' }],
-  });
-  MediaSession.setActionHandler({ action: 'play' }, () => setPlaying(true));
-  MediaSession.setActionHandler({ action: 'pause' }, () => setPlaying(false));
-  MediaSession.setActionHandler({ action: 'previoustrack' }, () => playPrev());
-  MediaSession.setActionHandler({ action: 'nexttrack' }, () => playNext());
-}, [currentId, playPrev, playNext]);
-
-useEffect(() => {
-  MediaSession.setPlaybackState({ playbackState: playing ? 'playing' : 'paused' });
-}, [playing]);
-
-  const seek = (e: React.MouseEvent<HTMLDivElement>) => {
-    const a = audioRef.current;
-    if (!a || !a.duration) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    a.currentTime = ((e.clientX - rect.left) / rect.width) * a.duration;
-  };
-
-  // Agora só mexe em estado — quem carrega e toca o áudio é o useEffect acima.
-  const selectTrack = (t: Track) => {
-    if (t.id === currentId) { setPlaying(p => !p); return; }
-    setCurrentId(t.id);
-    setPlaying(true);
-    setPlayedIds(new Set([t.id]));
-  };
-
-  // ── banner buttons ─────────────────────────────────────────────────────────
-  // SHUFFLE (left) — starts random from current filtered list
-  const handlePlayShuffle = () => {
-    const pool = filtered.length ? filtered : TRACKS;
-    setShuffle(true);
-    const firstTrack = pool[Math.floor(Math.random() * pool.length)];
-    setPlayedIds(new Set([firstTrack.id]));
-    setCurrentId(firstTrack.id);
-    setPlaying(true);
-  };
-
-  // PLAY (right) — starts in order from current filtered list
-  const handlePlayInOrder = () => {
-    setShuffle(false);
-    setPlayedIds(new Set());
-    const pool = filtered.length ? filtered : TRACKS;
-    if (!currentId || !filtered.find(t => t.id === currentId)) {
-      setCurrentId(pool[0].id);
-      setPlaying(true);
-    } else {
-      setPlaying(p => !p);
-    }
-  };
-
-  const toggleShuffle = () => {
-    setShuffle(s => { if (!s) setPlayedIds(currentId ? new Set([currentId]) : new Set()); return !s; });
-  };
-
-  const handleArtistFilter = (name: string | null) => {
-    setArtistFilter(name);
-    setSidebarOpen(false);
-  };
-
-  const bannerBg = `linear-gradient(180deg, #0d0d0d 0%, ${accentColor}28 55%, ${accentColor}55 100%)`;
-
-  return (
-    <div style={S.root}>
-      <audio ref={audioRef} onTimeUpdate={onTimeUpdate} onEnded={playNext} preload="auto" />
-
-      {sidebarOpen && <div style={S.overlay} onClick={() => setSidebarOpen(false)} />}
-
-      {/* ─── SIDEBAR: filtro por artista ─────────────────────────────────── */}
-      <aside style={{ ...S.sidebar, bottom: currentTrack ? 90 : 0, transform: sidebarOpen ? "translateX(0)" : "translateX(-100%)" }}>
-        <div style={S.sideTop}>
-  <div style={S.sideLogo}>
-    <div style={{ ...S.sideLogoIcon, background: accentColor }}><IcoMusic /></div>
-    <span style={S.sideLogoText}>MusicPlayer</span>
-  </div>
-  <button style={S.sairBtn} onClick={onClose}>Sair</button>
-  <button style={S.iconBtn} onClick={() => setSidebarOpen(false)}><IcoClose /></button>
-</div>
-
-        <div style={S.sideSearchWrap}>
-          <span style={{ color: "#555", display: "flex" }}><IcoSearch /></span>
-          <input
-            style={S.sideSearchInput}
-            placeholder="Buscar artista..."
-            value={artistSearch}
-            onChange={e => setArtistSearch(e.target.value)}
-          />
-        </div>
-
-        <div style={S.sideLabel}>FILTRAR POR ARTISTA</div>
-
-        {/* "All" row */}
-        <div
-          style={{ ...S.artistRow, borderLeft: `3px solid ${artistFilter === null ? accentColor : "transparent"}`, background: artistFilter === null ? `${accentColor}14` : "transparent" }}
-          onClick={() => handleArtistFilter(null)}
-        >
-          <div style={{ ...S.artistDot, background: accentColor }} />
-          <span style={{ ...S.artistName, color: artistFilter === null ? "#fff" : "#999", fontWeight: artistFilter === null ? 600 : 400 }}>
-            Todas as músicas
-          </span>
-          <span style={S.artistBadge}>{TRACKS.length}</span>
-        </div>
-
-        <div style={{ flex: 1, overflowY: "auto" as const }}>
-          {filteredArtists.map(a => (
-            <div
-              key={a.name}
-              style={{ ...S.artistRow, borderLeft: `3px solid ${artistFilter === a.name ? a.color : "transparent"}`, background: artistFilter === a.name ? `${a.color}14` : "transparent" }}
-              onClick={() => handleArtistFilter(a.name)}
-            >
-              <div style={{ ...S.artistDot, background: a.color }} />
-              <span style={{ ...S.artistName, color: artistFilter === a.name ? "#fff" : "#888", fontWeight: artistFilter === a.name ? 600 : 400 }}>
-                {a.name}
-              </span>
-              <span style={S.artistBadge}>{a.count}</span>
-            </div>
-          ))}
-        </div>
-      </aside>
-
-      {/* ─── MAIN ────────────────────────────────────────────────────────── */}
-      <main style={{ ...S.main, marginBottom: currentTrack ? 90 : 0 }}>
-        {/* topbar */}
-        <div style={S.topBar}>
-          <button style={S.menuBtn} onClick={() => setSidebarOpen(true)} title="Filtrar artistas">
-            <IcoMenu />
-          </button>
-          <div style={S.searchBox}>
-            <span style={{ color: "#555", display: "flex", flexShrink: 0 }}><IcoSearch /></span>
-            <input
-              style={S.searchInput}
-              placeholder="Buscar música, artista ou álbum..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            {search && (
-              <button style={{ ...S.iconBtn, color: "#555" }} onClick={() => setSearch("")}><IcoClose /></button>
-            )}
-          </div>
-        </div>
-
-        {/* BANNER — only info, no buttons */}
-        <div style={{ ...S.banner, background: bannerBg }}>
-         <div style={S.bannerArt}>
-  <img
-    key={currentTrack ? currentTrack.id : "default"}
-    src={currentTrack ? resolveCoverSrc(currentTrack.cover) : resolveCoverSrc("/capas/capa_padrao.jpg")}
-    style={{ width: "100%", height: "100%", objectFit: "cover" as const, borderRadius: 10 }}
-    alt=""
-    onError={e => { (e.target as HTMLImageElement).src = resolveCoverSrc("/capas/capa_padrao.jpg"); }}
-  />
-</div>
-          <div style={S.bannerMeta}>
-            <span style={S.bannerTag}>PLAYLIST PESSOAL</span>
-            <h1 style={S.bannerTitle}>{artistFilter ?? "Minhas Músicas"}</h1>
-            <span style={S.bannerCount}>
-              {filtered.length} músicas
-              {artistFilter && (
-                <span style={S.clearBtn} onClick={() => setArtistFilter(null)}>✕ limpar</span>
-              )}
-            </span>
-          </div>
-        </div>
-
-        {/* ACTION BAR — shuffle LEFT, play RIGHT (como Spotify) */}
-        <div style={S.actionBar}>
-  {/* spacer empurra os botões pra direita */}
-  <div style={{ flex: 1 }} />
-
-  <button
-    style={{ ...S.actionShuffle, color: shuffle ? accentColor : "#888", borderColor: shuffle ? accentColor : "#2a2a2a", marginRight: 10 }}
-    onClick={handlePlayShuffle}
-    title="Aleatório"
-  >
-    <IcoShuffle />
-    <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.3 }}>Aleatório</span>
-  </button>
-
-  <button
-    style={{ ...S.actionPlay, background: accentColor }}
-    onClick={handlePlayInOrder}
-    title="Reproduzir"
-  >
-    {playing && !shuffle ? <IcoPause /> : <IcoPlay />}
-  </button>
-</div>
-
-        {/* table header */}
-        <div style={S.tableHead}>
-          <span style={{ width: 42, textAlign: "center" as const }}>#</span>
-          <span style={{ flex: 2 }}>TÍTULO</span>
-          <span className="hide-sm" style={{ flex: 1.5 }}>ARTISTA</span>
-          <span className="hide-md" style={{ flex: 1.5 }}>ÁLBUM</span>
-          <span style={{ width: 52, textAlign: "right" as const }}>⏱</span>
-        </div>
-
-        {/* track list */}
-        <div style={S.list}>
-          {filtered.length === 0 ? (
-            <div style={S.empty}>
-              <IcoMusic /><span style={{ color: "#444", fontSize: 14 }}>Nenhuma música encontrada</span>
-            </div>
-          ) : filtered.map((t, i) => {
-            const active = t.id === currentId;
-            const col    = trackColor(t);
-            return (
-              <div
-                key={t.id}
-                style={{ ...S.row, background: active ? `${col}12` : "transparent", borderLeft: `3px solid ${active ? col : "transparent"}` }}
-                onClick={() => selectTrack(t)}
-              >
-                <span style={{ width: 42, textAlign: "center" as const, color: active ? col : "#444", fontSize: active && playing ? 16 : 12, fontWeight: 700 }}>
-                  {active && playing ? "♫" : i + 1}
-                </span>
-                <div style={{ flex: 2, display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                  <div style={{ ...S.thumb, background: `${col}22` }}>
-                    <img src={resolveCoverSrc(t.cover)} style={{ width: "100%", height: "100%", objectFit: "cover" as const, borderRadius: 4 }} alt="" onError={e => { (e.target as HTMLImageElement).src = resolveCoverSrc("/capas/capa_padrao.jpg"); }} />
-                  </div>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ color: active ? col : "#e0e0e0", fontWeight: active ? 700 : 500, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{t.title}</div>
-                    <div style={{ color: "#666", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{t.artist}</div>
-                  </div>
-                </div>
-                <span className="hide-sm" style={{ flex: 1.5, color: "#777", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, paddingRight: 8 }}>{t.artist}</span>
-                <span className="hide-md" style={{ flex: 1.5, color: "#4a4a4a", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{t.album}</span>
-                <span style={{ width: 52, textAlign: "right" as const, color: "#555", fontSize: 12 }}>{t.duration}</span>
-              </div>
-            );
-          })}
-        </div>
-      </main>
-
-      {/* ─── PLAYER BAR ──────────────────────────────────────────────────── */}
-      {currentTrack && (
-      <div style={S.bar}>
-        {/* now playing */}
-        <div style={S.np}>
-          {currentTrack ? (
-            <>
-              <div style={{ ...S.npImg, border: `1.5px solid ${accentColor}44` }}>
-                <img
-                  key={currentTrack.id}
-                  src={resolveCoverSrc(currentTrack.cover)}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" as const, borderRadius: 7 }}
-                  alt=""
-                  onError={e => { (e.target as HTMLImageElement).src = resolveCoverSrc("/capas/capa_padrao.jpg"); }}
-                />
-              </div>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ color: "#f0f0f0", fontWeight: 600, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{currentTrack.title}</div>
-                <div style={{ color: "#777", fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{currentTrack.artist}</div>
-              </div>
-            </>
-          ) : (
-            <div style={{ color: "#333", fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}><span style={{ color: "#222" }}><IcoMusic /></span><span style={{ color: "#444" }}>Nenhuma música</span></div>
-          )}
-        </div>
-
-        {/* center controls */}
-        <div style={S.center}>
-          <div style={S.ctrls}>
-            <button className="hide-sm" style={{ ...S.ctrlBtn, color: shuffle ? accentColor : "#444" }} onClick={toggleShuffle}><IcoShuffle /></button>
-            <button style={S.ctrlBtn} onClick={playPrev}><IcoPrev /></button>
-            <button style={{ ...S.playBtn, background: currentTrack ? accentColor : "#1a1a1a" }} onClick={() => { if (!currentId) { setCurrentId((filtered[0] ?? TRACKS[0]).id); setPlaying(true); } else setPlaying(p => !p); }}>
-              {playing ? <IcoPause /> : <IcoPlay />}
-            </button>
-            <button style={S.ctrlBtn} onClick={playNext}><IcoNext /></button>
-            <button className="hide-sm" style={{ ...S.ctrlBtn, color: repeat ? accentColor : "#444" }} onClick={() => setRepeat(r => !r)}><IcoRepeat /></button>
-          </div>
-          <div style={S.prog}>
-            <span style={S.time}>{currentTrack && audioRef.current ? fmtSec(audioRef.current.currentTime) : "0:00"}</span>
-            <div style={S.progBg} onClick={seek}>
-              <div style={{ ...S.progFill, width: `${progress * 100}%`, background: accentColor }} />
-              <div style={{ ...S.progThumb, left: `calc(${progress * 100}% - 5px)`, background: accentColor }} />
-            </div>
-            <span style={S.time}>{currentTrack?.duration ?? "0:00"}</span>
-          </div>
-        </div>
-
-        {/* volume */}
-        <div style={S.vol} className="hide-sm">
-          <span style={{ color: "#444", display: "flex" }}><IcoVol /></span>
-          <div style={S.volTrack}>
-            <div style={{ ...S.volFill, width: `${volume * 100}%`, background: accentColor }} />
-            <input type="range" min={0} max={1} step={0.01} value={volume} onChange={e => setVolume(parseFloat(e.target.value))} style={S.volInput} />
-          </div>
-        </div>
-      </div>
-      )}
-
-      <style>{`
-        *{box-sizing:border-box}
-        ::-webkit-scrollbar{width:5px}
-        ::-webkit-scrollbar-track{background:transparent}
-        ::-webkit-scrollbar-thumb{background:#222;border-radius:3px}
-        input[type=range]{-webkit-appearance:none;background:transparent;outline:none;cursor:pointer}
-        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#fff;margin-top:-4px}
-        input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:transparent}
-        .hide-sm,.hide-md{display:flex!important}
-        @media(max-width:900px){.hide-md{display:none!important}}
-        @media(max-width:640px){.hide-sm{display:none!important}}
-      `}</style>
-    </div>
-  );
-}
-
-// ─── styles ──────────────────────────────────────────────────────────────────
-const S: Record<string, React.CSSProperties> = {
-  root:    { position:"fixed", inset:0, display:"flex", flexDirection:"column", background:"#0a0a0a", color:"#fff", fontFamily:"'Helvetica Neue',Arial,sans-serif", zIndex:9999, overflow:"hidden" },
-  overlay: { position:"fixed", inset:0, background:"rgba(0,0,0,0.72)", zIndex:10500, backdropFilter:"blur(6px)" },
-
-  // sidebar
-  sidebar:        { position:"fixed", left:0, top:0, bottom:90, width:270, background:"#0c0c0c", borderRight:"1px solid #181818", display:"flex", flexDirection:"column", zIndex:11000, transition:"transform 0.26s cubic-bezier(.4,0,.2,1)", overflow:"hidden" },
-  sideTop:        { display:"flex", alignItems:"center", justifyContent:"space-between", padding:"18px 14px 14px", borderBottom:"1px solid #181818", flexShrink:0 },
-  sideLogo:       { display:"flex", alignItems:"center", gap:10 },
-  sideLogoIcon:   { width:32, height:32, borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", color:"#000", flexShrink:0 },
-  sideLogoText:   { fontWeight:800, fontSize:14, letterSpacing:"-0.3px" },
-  sideSearchWrap: { display:"flex", alignItems:"center", gap:8, margin:"10px 12px 6px", background:"#181818", borderRadius:8, padding:"7px 11px", flexShrink:0 },
-  sideSearchInput:{ flex:1, background:"none", border:"none", color:"#ccc", fontSize:13, outline:"none" },
-  sideLabel:      { padding:"10px 14px 6px", fontSize:9, fontWeight:700, letterSpacing:1.8, color:"#333", textTransform:"uppercase" as const, flexShrink:0 },
-  artistRow:      { display:"flex", alignItems:"center", gap:10, padding:"8px 14px", cursor:"pointer", transition:"background 0.12s" },
-  artistDot:      { width:7, height:7, borderRadius:"50%", flexShrink:0 },
-  artistName:     { flex:1, fontSize:13, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const },
-  artistBadge:    { fontSize:11, color:"#333", fontWeight:700, minWidth:18, textAlign:"right" as const },
-  sairBtn: { background: "none", border: "1px solid #2a2a2a", borderRadius: 14, padding: "5px 12px", color: "#aaa", fontSize: 12, fontWeight: 600, cursor: "pointer", flexShrink: 0 },
-
-  // main
-  main:      { flex:1, overflowY:"auto", marginBottom:90, display:"flex", flexDirection:"column" },
-  topBar:    { display:"flex", alignItems:"center", gap:10, padding:"12px 18px", position:"sticky", top:0, background:"#0a0a0add", backdropFilter:"blur(20px)", zIndex:10, borderBottom:"1px solid #111", flexShrink:0 },
-  menuBtn:   { background:"none", border:"none", cursor:"pointer", color:"#777", padding:"5px", display:"flex", alignItems:"center", borderRadius:6, flexShrink:0 },
-  searchBox: { flex:1, display:"flex", alignItems:"center", gap:8, background:"#141414", border:"1px solid #1e1e1e", borderRadius:10, padding:"7px 13px" },
-  searchInput:{ flex:1, background:"none", border:"none", color:"#ddd", fontSize:13, outline:"none" },
-  iconBtn:   { background:"none", border:"none", cursor:"pointer", color:"#888", padding:4, display:"flex", alignItems:"center", borderRadius:4 },
-
-  // banner — image + text only, NO buttons
-  banner:    { display:"flex", alignItems:"center", gap:20, padding:"22px 22px 14px", flexShrink:0 },
-  bannerArt: { width:96, height:96, borderRadius:10, background:"#181818", border:"1px solid #1e1e1e", display:"flex", alignItems:"center", justifyContent:"center", color:"#2a2a2a", flexShrink:0 },
-  bannerMeta:{ display:"flex", flexDirection:"column", gap:3 },
-  bannerTag: { fontSize:10, fontWeight:700, color:"#444", letterSpacing:2, textTransform:"uppercase" as const },
-  bannerTitle:{ fontSize:34, fontWeight:900, margin:0, lineHeight:1.1, letterSpacing:"-0.5px", color:"#efefef" },
-  bannerCount:{ color:"#555", fontSize:13, display:"flex", alignItems:"center", gap:10 },
-  clearBtn:  { color:"#666", fontSize:11, cursor:"pointer", background:"#181818", padding:"2px 8px", borderRadius:4 },
-
-  // action bar — shuffle LEFT, play RIGHT
-  actionBar:     { display:"flex", alignItems:"center", padding:"10px 22px 6px", flexShrink:0 },
-  actionShuffle: { display:"flex", alignItems:"center", gap:5, background:"transparent", border:"1.5px solid", borderRadius:20, padding:"8px 8px", cursor:"pointer", transition:"all .15s", fontFamily:"inherit" },
-  actionPlay:    { width:50, height:50, borderRadius:"50%", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", color:"#000", flexShrink:0, boxShadow:"0 4px 18px rgba(0,0,0,0.5)", transition:"transform .1s" },
-
-  // table
-  tableHead: { display:"flex", alignItems:"center", padding:"6px 18px", borderTop:"1px solid #141414", borderBottom:"1px solid #141414", color:"#2e2e2e", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase" as const, flexShrink:0 },
-  list:      { padding:"4px 0 8px" },
-  row:       { display:"flex", alignItems:"center", padding:"7px 18px", cursor:"pointer", transition:"background .1s" },
-  thumb:     { width:36, height:36, borderRadius:4, flexShrink:0, overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center" },
-  empty:     { display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12, padding:"60px 0", color:"#333" },
-
-  // player bar
-  bar:    { position:"fixed", bottom:0, left:0, right:0, height:90, background:"#0c0c0c", borderTop:"1px solid #181818", display:"flex", alignItems:"center", padding:"0 18px", gap:14, zIndex:1000 },
-  np:     { display:"flex", alignItems:"center", gap:11, flex:1, minWidth:0 },
-  npImg:  { width:50, height:50, borderRadius:8, flexShrink:0, overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center" },
-  center: { flex:2, display:"flex", flexDirection:"column", alignItems:"center", gap:5, minWidth:0 },
-  ctrls:  { display:"flex", alignItems:"center", gap:18 },
-  ctrlBtn:{ background:"none", border:"none", cursor:"pointer", color:"#444", display:"flex", alignItems:"center", padding:0, transition:"color .15s" },
-  playBtn:{ width:38, height:38, borderRadius:"50%", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", color:"#000", flexShrink:0 },
-  prog:   { display:"flex", alignItems:"center", gap:8, width:"100%" },
-  time:   { color:"#3a3a3a", fontSize:10, minWidth:30, textAlign:"center" as const },
-  progBg: { flex:1, height:3, background:"#1e1e1e", borderRadius:2, cursor:"pointer", position:"relative" },
-  progFill:{ height:"100%", borderRadius:2, transition:"width .2s linear" },
-  progThumb:{ position:"absolute", top:-4, width:10, height:10, borderRadius:"50%", pointerEvents:"none" as const },
-  vol:    { display:"flex", alignItems:"center", gap:8, flex:1, justifyContent:"flex-end", minWidth:120 },
-  volTrack:{ width:90, height:3, background:"#1e1e1e", borderRadius:2, position:"relative" },
-  volFill:{ height:"100%", borderRadius:2, position:"absolute", top:0, left:0, pointerEvents:"none" as const },
-  volInput:{ position:"absolute", inset:"-7px 0", width:"100%", opacity:0, cursor:"pointer" },
-};
+})();
