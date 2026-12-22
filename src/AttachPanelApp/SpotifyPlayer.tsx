@@ -101,16 +101,21 @@ export default function SpotifyPlayer({ onClose }: Props) {
 
   // ── Carregar músicas do backend (R2) ──────────────────────────────────────
   const fetchRemoteTracks = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}/music/tracks`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (Array.isArray(data.tracks)) {
+    let erro = "";
+    for (let tentativa = 1; tentativa <= 5; tentativa++) {
+      try {
+        const res = await fetch(`${API_BASE}/music/tracks`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data.tracks)) throw new Error("Resposta inválida");
         setRemoteTracks(data.tracks);
+        return;
+      } catch (err: any) {
+        erro = err?.message || "sem conexão";
+        if (tentativa < 5) await new Promise(r => setTimeout(r, 8000));
       }
-    } catch {
-      // mantém apenas as locais se o backend estiver dormindo/offline
     }
+    alert(`Não consegui atualizar as músicas online: ${erro}`);
   }, []);
 
   useEffect(() => {
